@@ -84,7 +84,7 @@ class AlarmService : Service() {
         when {
             request == RingMode.ALARM -> store.escalated = true
             !resumingVerify -> {
-                store.verifyDeadline = System.currentTimeMillis() + Config.VERIFY_WINDOW_MIN * 60_000
+                store.verifyDeadline = System.currentTimeMillis() + store.verifyWindowMin * 60_000L
                 store.escalated = false
             }
         }
@@ -112,7 +112,7 @@ class AlarmService : Service() {
         store.escalated = false
         store.verifyDeadline = 0
         if (needsVerification) {
-            val at = System.currentTimeMillis() + Config.VERIFY_DELAY_MIN * 60_000
+            val at = System.currentTimeMillis() + store.verifyDelayMin * 60_000L
             store.verifyAt = at
             Scheduler.schedule(this, at, Kind.VERIFY)
         } else {
@@ -156,7 +156,7 @@ class AlarmService : Service() {
     private fun applyStreamVolume() {
         val am = getSystemService(AudioManager::class.java)
         val max = am.getStreamMaxVolume(AudioManager.STREAM_ALARM)
-        val target = if (isLoud()) max else (max * Config.VERIFY_VOLUME_FRACTION).roundToInt().coerceAtLeast(1)
+        val target = if (isLoud()) max else (max * store.verifyVolumePct / 100f).roundToInt().coerceAtLeast(1)
         try {
             am.setStreamVolume(AudioManager.STREAM_ALARM, target, 0)
         } catch (e: SecurityException) {

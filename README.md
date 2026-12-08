@@ -130,7 +130,22 @@ Requer **Google Play Services** (o leitor de QR é o Google code scanner, sem pe
 2. Conecte o cabo, aceite a chave RSA no celular.
 3. `adb devices` (deve listar o aparelho) e `adb install -r android/app/build/outputs/apk/debug/app-debug.apk`.
 
-### Permissões (o app mostra o que falta na tela principal)
+### Telas do app
+
+O app tem 4 abas na parte de baixo:
+
+1. **Alarmes** – cria e lista os alarmes. Dá para ter vários, cada um com horário, nome opcional e repetição:
+   - **Semanal:** nos dias da semana marcados (atalhos *Todos*, *Seg–Sex*, *Fim de semana*), sem data de fim;
+   - **Data específica:** toca uma vez naquele dia e se desativa sozinho;
+   - **Período:** de uma data até outra, nos dias da semana marcados.
+   Toque num alarme para editar/excluir; a chave liga/desliga. O topo mostra o próximo disparo.
+2. **Pareamento** – parear (QR do PC), desparear, verificar se o programa do PC responde (sem disparar alarme), e a rede atual do celular: tipo de conexão, nome do Wi-Fi (pede permissão de localização, só se você tocar em *Mostrar o nome da rede*), IP do celular, roteador e se o PC está na mesma sub-rede.
+3. **Teste** – toca o alarme (ou a verificação em volume baixo) em 10 s.
+4. **Ajustes** – pendências de permissão com botão *Corrigir*, atraso e prazo da verificação, volume da verificação e número de contas do plano B.
+
+Só existe um agendamento no Android por vez: o do alarme ativo mais próximo; depois de cada disparo o app agenda o seguinte. Se dois alarmes caírem no mesmo minuto, toca uma vez só. O alarme diário da versão anterior vira automaticamente um alarme semanal “Todos os dias”.
+
+### Permissões (aba Ajustes mostra o que falta)
 
 - **Notificações** e **Notificações em tela cheia** (Android 14+): sem elas a tela do alarme não abre sozinha.
 - **Rede local** (Android 17): permissão nova; sem ela o celular não alcança o PC.
@@ -148,13 +163,13 @@ Obrigatório para o alarme não ser adiado/morto pelo fabricante. Em todos: Conf
 
 1. No PC: `python despertador_pc.py --debug`; libere a porta 8765 (acima) e anote o IP exibido.
 2. No celular: abra o app, conceda as permissões e resolva as pendências listadas.
-3. Toque em **Parear com o computador** e escaneie o QR da janela do PC. O status passa a mostrar “pareado (ip:8765)”.
-4. Toque em **Testar em 10 s** e **bloqueie a tela**. Em 10 s o celular deve tocar e acender a tela; o PC abre o QR em tela cheia.
+3. Na aba **Pareamento**, toque em **Parear com o computador** e escaneie o QR da janela do PC. A aba passa a mostrar “Pareado ✔” com o IP; toque em **Verificar conexão com o computador**.
+4. Na aba **Teste**, toque em **Testar alarme em 10 s** e **bloqueie a tela**. Em 10 s o celular deve tocar e acender a tela; o PC abre o QR em tela cheia.
 5. No celular: **Escanear QR no computador** (ele pede o desbloqueio, depois abre o leitor). Aproxime o celular do QR; aparece o código de 6 dígitos.
 6. Digite o código no PC e tecle Enter. O celular para.
 7. Espere 5 min: o celular toca baixo. Repita o ritual em até 2 min — o ciclo acaba. (Se deixar passar o prazo, o volume vai ao máximo e vem nova verificação.)
 8. Teste também o **plano B**: desligue o Wi-Fi do PC (ou feche o programa), faça o alarme tocar e aguarde ~60 s; aparece “Plano B: resolver contas” (8 contas seguidas; errar zera).
-9. Por fim, **Definir horário** para o alarme diário e confira o ícone de alarme na barra de status.
+9. Por fim, na aba **Alarmes**, crie seus alarmes (**+ Novo alarme**) e confira o ícone de alarme na barra de status.
 
 ## Limitações conhecidas
 

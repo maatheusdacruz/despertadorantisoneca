@@ -11,11 +11,16 @@ class AlarmReceiver : BroadcastReceiver() {
         val kind = intent.getStringExtra(Scheduler.EXTRA_KIND)?.let { runCatching { Kind.valueOf(it) }.getOrNull() } ?: return
         val store = Store(context)
         when (kind) {
-            Kind.DAILY -> {
-                Scheduler.scheduleDaily(context, store) // reagenda o de amanhã antes de qualquer coisa
-                AlarmService.start(context, RingMode.ALARM)
+            Kind.ALARM -> {
+                val id = intent.getIntExtra(Scheduler.EXTRA_ALARM_ID, -1)
+                val alarm = store.alarms.find { it.id == id }
+                // Alarme de data única se desativa depois de tocar.
+                if (alarm != null && alarm.repeat == Repeat.ONCE) store.saveAlarm(alarm.copy(enabled = false))
+                Scheduler.scheduleNext(context, store) // agenda o próximo antes de qualquer coisa
+                if (alarm != null && alarm.enabled) AlarmService.start(context, RingMode.ALARM)
+                else Log.w("AlarmReceiver", "Disparo do alarme $id ignorado (removido ou desativado)")
             }
-            Kind.TEST -> AlarmService.start(context, RingMode.ALARM)
+            Kind.TEST -> AlarmService.start(context, RingMode.fromName(intent.getStringExtra(Scheduler.EXTRA_MODE)) ?: RingMode.ALARM)
             Kind.VERIFY -> AlarmService.start(context, RingMode.VERIFY)
             Kind.RESUME -> AlarmService.start(context, store.ringMode ?: return)
         }
@@ -30,7 +35,7 @@ class AlarmReceiver : BroadcastReceiver() {
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val store = Store(context)
-        Scheduler.scheduleDaily(context, store)
+        Scheduler.scheduleNext(context, store)
         val soon = System.currentTimeMillis() + Config.BOOT_DELAY_S * 1000
         val restart = intent.action == Intent.ACTION_BOOT_COMPLETED || intent.action == Intent.ACTION_MY_PACKAGE_REPLACED
         val mode = store.ringMode

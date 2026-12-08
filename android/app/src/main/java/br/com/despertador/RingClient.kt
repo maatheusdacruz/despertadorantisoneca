@@ -34,4 +34,30 @@ object RingClient {
             conn?.disconnect()
         }
     }
+
+    /**
+     * Confere se o programa do computador está no ar sem disparar nada: POST num caminho que o
+     * PC não conhece. Qualquer resposta HTTP (o PC responde 404) prova que ele está ouvindo.
+     * Retorna null se respondeu, ou o motivo da falha. Bloqueante.
+     */
+    fun probe(host: String): String? {
+        var conn: HttpURLConnection? = null
+        return try {
+            conn = java.net.URL("http://$host/ping").openConnection() as HttpURLConnection
+            conn.requestMethod = "POST"
+            conn.connectTimeout = PROBE_TIMEOUT_MS
+            conn.readTimeout = PROBE_TIMEOUT_MS
+            conn.doOutput = true
+            conn.setFixedLengthStreamingMode(0)
+            conn.outputStream.close()
+            conn.responseCode
+            null
+        } catch (e: IOException) {
+            e.message ?: e.javaClass.simpleName
+        } finally {
+            conn?.disconnect()
+        }
+    }
+
+    private const val PROBE_TIMEOUT_MS = 3_000
 }

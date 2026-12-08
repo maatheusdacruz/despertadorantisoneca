@@ -58,4 +58,32 @@ object Protocol {
     fun parseDismissed(body: String): Boolean = DISMISSED_RE.containsMatchIn(body)
 
     fun ringUrl(host: String): URL = URL("http://$host$RING_PATH")
+
+    /** IPv4 [a] e [b] estão na mesma sub-rede /[prefix]? Falso se algum não for IPv4. */
+    fun sameSubnet(a: String, b: String, prefix: Int): Boolean {
+        val x = ipv4ToInt(a) ?: return false
+        val y = ipv4ToInt(b) ?: return false
+        if (prefix !in 1..32) return false
+        val mask = if (prefix == 32) -1 else (-1 shl (32 - prefix))
+        return (x and mask) == (y and mask)
+    }
+
+    fun isIpv4(ip: String): Boolean = ipv4ToInt(ip) != null
+
+    private fun ipv4ToInt(ip: String): Int? {
+        val parts = ip.split(".")
+        if (parts.size != 4) return null
+        var v = 0
+        for (p in parts) {
+            val n = p.toIntOrNull()?.takeIf { it in 0..255 } ?: return null
+            v = (v shl 8) or n
+        }
+        return v
+    }
+
+    /** Separa "host:porta". */
+    fun splitHost(hostPort: String): Pair<String, String> {
+        val i = hostPort.lastIndexOf(':')
+        return if (i < 0) hostPort to "" else hostPort.substring(0, i) to hostPort.substring(i + 1)
+    }
 }

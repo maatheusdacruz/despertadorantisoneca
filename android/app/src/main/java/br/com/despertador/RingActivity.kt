@@ -203,7 +203,7 @@ class RingActivity : ComponentActivity() {
 
     // ----------------------------------------------------------------- plano B
     private fun openPlanB() {
-        challenge = MathChallenge().also { showProblem(it) }
+        challenge = MathChallenge(total = store.mathCount).also { showProblem(it) }
         planBBox.visibility = View.VISIBLE
         scanButton.visibility = View.GONE
         codeBox.visibility = View.GONE
@@ -219,7 +219,7 @@ class RingActivity : ComponentActivity() {
 
     private fun showProblem(c: MathChallenge) {
         problemView.text = "${c.current} = ?"
-        progressView.text = "Acertos seguidos: ${c.streak} de ${Config.MATH_COUNT}"
+        progressView.text = "Acertos seguidos: ${c.streak} de ${c.total}"
         answerInput.setText("")
     }
 

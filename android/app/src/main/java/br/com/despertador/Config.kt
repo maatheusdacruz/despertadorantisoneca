@@ -1,6 +1,6 @@
 package br.com.despertador
 
-/** Constantes ajustáveis do despertador. */
+/** Constantes do despertador. As de verificação/plano B são só os padrões: o usuário ajusta em Configurações (ver [Store]). */
 object Config {
     /** Minutos entre desligar o alarme e a verificação. */
     const val VERIFY_DELAY_MIN = 5L

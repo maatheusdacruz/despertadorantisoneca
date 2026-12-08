@@ -3,7 +3,7 @@ package br.com.despertador
 import kotlin.random.Random
 
 /** Plano B: [Config.MATH_COUNT] contas seguidas `a × b + c`; errar uma zera a contagem. */
-class MathChallenge(private val random: Random = Random.Default, private val total: Int = Config.MATH_COUNT) {
+class MathChallenge(private val random: Random = Random.Default, val total: Int = Config.MATH_COUNT) {
     data class Problem(val a: Int, val b: Int, val c: Int) {
         val answer: Int get() = a * b + c
         override fun toString() = "$a × $b + $c"
