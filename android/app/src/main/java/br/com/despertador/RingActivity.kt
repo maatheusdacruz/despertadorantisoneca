@@ -16,7 +16,6 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextClock
 import android.widget.TextView
-import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import com.google.mlkit.vision.barcode.common.Barcode
@@ -85,18 +84,19 @@ class RingActivity : ComponentActivity() {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
-            setPadding(dp(24), dp(32), dp(24), dp(24))
+            setPadding(dp(24), dp(56), dp(24), dp(32))
         }
         root.addView(TextClock(this).apply {
             format24Hour = "HH:mm"
             format12Hour = "HH:mm"
-            textSize = 72f
+            textSize = 84f
+            typeface = Typeface.create("sans-serif-light", Typeface.NORMAL)
             setTextColor(white)
             gravity = Gravity.CENTER
         })
-        titleView = label("", 26f, Color.parseColor("#FFB300"), bold = true)
+        titleView = label("", 26f, Color.parseColor("#FFB84D"), bold = true)
         root.addSpaced(titleView)
-        statusView = label("", 15f, Color.parseColor("#B0BEC5"))
+        statusView = label("", 15f, Color.parseColor("#9CA1B3"))
         root.addSpaced(statusView, 8)
 
         scanButton = button("Escanear QR no computador") { onScanClicked() }
@@ -104,15 +104,15 @@ class RingActivity : ComponentActivity() {
 
         codeBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; visibility = View.GONE }
         codeBox.addView(label("Digite este código no computador:", 18f, white))
-        codeView = label("", 64f, Color.parseColor("#69F0AE"), bold = true).apply { typeface = Typeface.MONOSPACE }
+        codeView = label("", 64f, Color.parseColor("#74D3A0"), bold = true).apply { typeface = Typeface.MONOSPACE }
         codeBox.addView(codeView)
         root.addSpaced(codeBox, 20)
 
-        planBButton = button("Plano B: resolver contas") { openPlanB() }.apply { visibility = View.GONE }
+        planBButton = softButton("Plano B: resolver contas") { openPlanB() }.apply { visibility = View.GONE }
         root.addSpaced(planBButton, 28)
 
         planBBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; visibility = View.GONE }
-        progressView = label("", 16f, Color.parseColor("#B0BEC5"))
+        progressView = label("", 16f, Color.parseColor("#9CA1B3"))
         planBBox.addView(progressView)
         problemView = label("", 44f, white, bold = true)
         planBBox.addSpaced(problemView, 12)
@@ -126,7 +126,7 @@ class RingActivity : ComponentActivity() {
         }
         planBBox.addSpaced(answerInput, 8)
         planBBox.addSpaced(button("Responder") { submitAnswer() }, 8)
-        planBBox.addSpaced(button("Voltar ao QR") { closePlanB() }, 8)
+        planBBox.addSpaced(softButton("Voltar ao QR") { closePlanB() }, 8)
         root.addSpaced(planBBox, 12)
 
         return android.widget.ScrollView(this).apply { isFillViewport = true; addView(root) }
@@ -139,8 +139,8 @@ class RingActivity : ComponentActivity() {
             return
         }
         titleView.text = when {
-            mode == RingMode.ALARM -> "ACORDE!"
-            store.escalated -> "PRAZO ESTOURADO!"
+            mode == RingMode.ALARM -> "Acorde!"
+            store.escalated -> "Prazo estourado!"
             else -> "Verificação"
         }
         statusView.text = buildStatus(mode)
@@ -234,6 +234,4 @@ class RingActivity : ComponentActivity() {
             MathChallenge.Result.CORRECT -> showProblem(c)
         }
     }
-
-    private fun toast(msg: String) = Toast.makeText(this, msg, Toast.LENGTH_LONG).show()
 }

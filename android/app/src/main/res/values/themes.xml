@@ -1,13 +1,38 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.Despertador" parent="android:Theme.Material.Light.NoActionBar">
-        <item name="android:windowBackground">#FFFFFF</item>
-        <item name="android:statusBarColor">#FFFFFF</item>
-        <item name="android:windowLightStatusBar">true</item>
+    <style name="Theme.Despertador" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/accent</item>
+        <item name="colorOnPrimary">@color/on_accent</item>
+        <item name="colorPrimaryContainer">@color/accent_soft</item>
+        <item name="colorOnPrimaryContainer">@color/accent</item>
+        <item name="colorSecondary">@color/accent</item>
+        <item name="colorOnSecondary">@color/on_accent</item>
+        <item name="colorSecondaryContainer">@color/accent_soft</item>
+        <item name="colorOnSecondaryContainer">@color/accent</item>
+        <item name="colorSurface">@color/card</item>
+        <item name="colorOnSurface">@color/ink</item>
+        <item name="colorOnSurfaceVariant">@color/muted</item>
+        <item name="colorSurfaceContainer">@color/card</item>
+        <item name="colorSurfaceContainerLow">@color/card</item>
+        <item name="colorSurfaceContainerHigh">@color/card</item>
+        <item name="colorOutline">@color/muted</item>
+        <item name="colorOutlineVariant">@color/line</item>
+        <item name="colorError">@color/danger</item>
+        <item name="android:windowBackground">@color/page</item>
+        <item name="android:colorBackground">@color/card</item>
+        <item name="android:statusBarColor">@color/page</item>
+        <item name="android:navigationBarColor">@color/card</item>
+        <item name="android:windowLightStatusBar">@bool/light_bars</item>
+        <item name="android:windowLightNavigationBar">@bool/light_bars</item>
     </style>
-    <style name="Theme.Despertador.Ring" parent="android:Theme.Material.NoActionBar">
-        <item name="android:windowBackground">#101820</item>
-        <item name="android:statusBarColor">#101820</item>
-        <item name="android:navigationBarColor">#101820</item>
+    <!-- Tela do alarme: sempre escura. -->
+    <style name="Theme.Despertador.Ring" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">#FFB84D</item>
+        <item name="colorOnPrimary">#2B1B00</item>
+        <item name="colorSecondaryContainer">#2B3040</item>
+        <item name="colorOnSecondaryContainer">#ECEEF6</item>
+        <item name="android:windowBackground">#11131A</item>
+        <item name="android:statusBarColor">#11131A</item>
+        <item name="android:navigationBarColor">#11131A</item>
     </style>
 </resources>

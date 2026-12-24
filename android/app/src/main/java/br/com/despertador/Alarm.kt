@@ -33,19 +33,12 @@ data class Alarm(
     val label: String = "",
     val enabled: Boolean = true,
 ) {
-    val isValid: Boolean
-        get() = hour in 0..23 && minute in 0..59 && when (repeat) {
-            Repeat.ONCE -> date != null
-            Repeat.WEEKLY -> days.isNotEmpty()
-            Repeat.RANGE -> start != null && end != null && !end.isBefore(start) && days.isNotEmpty()
-        }
+    val recurrence: Recurrence get() = Recurrence(repeat, days, date, start, end)
+
+    val isValid: Boolean get() = hour in 0..23 && minute in 0..59 && recurrence.isValid
 
     /** O alarme toca no dia [day]? */
-    fun matches(day: LocalDate): Boolean = when (repeat) {
-        Repeat.ONCE -> day == date
-        Repeat.WEEKLY -> day.dayOfWeek in days
-        Repeat.RANGE -> start != null && end != null && !day.isBefore(start) && !day.isAfter(end) && day.dayOfWeek in days
-    }
+    fun matches(day: LocalDate): Boolean = recurrence.matches(day)
 
     /**
      * Próximo disparo (epoch ms) estritamente depois de [nowMillis]; null se não houver mais
@@ -74,24 +67,13 @@ data class Alarm(
     val timeText: String get() = "%02d:%02d".format(hour, minute)
 
     /** Descrição curta da repetição, ex.: "Seg a sex", "Em 25/12/2026", "De 01/12 a 20/12/2026 · Todos os dias". */
-    fun describe(): String = when (repeat) {
-        Repeat.ONCE -> "Em ${date?.format(DATE) ?: "?"}"
-        Repeat.WEEKLY -> describeDays(days)
-        Repeat.RANGE -> {
-            val from = start?.let { if (it.year == end?.year) it.format(SHORT_DATE) else it.format(DATE) } ?: "?"
-            "De $from a ${end?.format(DATE) ?: "?"} · ${describeDays(days)}"
-        }
-    }
+    fun describe(): String = recurrence.describe()
 
     fun toJson(): JSONObject = JSONObject().apply {
         put("id", id)
         put("hour", hour)
         put("minute", minute)
-        put("repeat", repeat.name)
-        put("days", JSONArray(days.map { it.value }.sorted()))
-        date?.let { put("date", it.toString()) }
-        start?.let { put("start", it.toString()) }
-        end?.let { put("end", it.toString()) }
+        recurrence.writeTo(this)
         put("label", label)
         put("enabled", enabled)
     }
@@ -101,7 +83,6 @@ data class Alarm(
         val WEEKDAYS: Set<DayOfWeek> = ALL_DAYS - setOf(DayOfWeek.SATURDAY, DayOfWeek.SUNDAY)
         val WEEKEND: Set<DayOfWeek> = setOf(DayOfWeek.SATURDAY, DayOfWeek.SUNDAY)
         val DATE: DateTimeFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy")
-        private val SHORT_DATE: DateTimeFormatter = DateTimeFormatter.ofPattern("dd/MM")
 
         private val SHORT_NAMES = listOf("Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom")
 
@@ -116,18 +97,16 @@ data class Alarm(
         }
 
         fun fromJson(o: JSONObject): Alarm? = runCatching {
-            val daysArr = o.optJSONArray("days")
-            val days = if (daysArr == null) ALL_DAYS else
-                (0 until daysArr.length()).map { DayOfWeek.of(daysArr.getInt(it)) }.toSet()
+            val r = Recurrence.readFrom(o)
             Alarm(
                 id = o.getInt("id"),
                 hour = o.getInt("hour"),
                 minute = o.getInt("minute"),
-                repeat = Repeat.valueOf(o.optString("repeat", Repeat.WEEKLY.name)),
-                days = days,
-                date = o.optString("date").takeIf { it.isNotEmpty() }?.let(LocalDate::parse),
-                start = o.optString("start").takeIf { it.isNotEmpty() }?.let(LocalDate::parse),
-                end = o.optString("end").takeIf { it.isNotEmpty() }?.let(LocalDate::parse),
+                repeat = r.repeat,
+                days = r.days,
+                date = r.date,
+                start = r.start,
+                end = r.end,
                 label = o.optString("label", ""),
                 enabled = o.optBoolean("enabled", true),
             )

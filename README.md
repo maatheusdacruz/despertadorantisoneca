@@ -132,18 +132,35 @@ Requer **Google Play Services** (o leitor de QR é o Google code scanner, sem pe
 
 ### Telas do app
 
-O app tem 4 abas na parte de baixo:
+O app tem 4 abas na parte de baixo e acompanha o modo claro/escuro do celular:
 
 1. **Alarmes** – cria e lista os alarmes. Dá para ter vários, cada um com horário, nome opcional e repetição:
-   - **Semanal:** nos dias da semana marcados (atalhos *Todos*, *Seg–Sex*, *Fim de semana*), sem data de fim;
-   - **Data específica:** toca uma vez naquele dia e se desativa sozinho;
+   - **Semanal:** nos dias da semana marcados (atalhos *Todos*, *Seg–Sex*, *Sáb e dom*), sem data de fim;
+   - **Data:** toca uma vez naquele dia e se desativa sozinho;
    - **Período:** de uma data até outra, nos dias da semana marcados.
    Toque num alarme para editar/excluir; a chave liga/desliga. O topo mostra o próximo disparo.
-2. **Pareamento** – parear (QR do PC), desparear, verificar se o programa do PC responde (sem disparar alarme), e a rede atual do celular: tipo de conexão, nome do Wi-Fi (pede permissão de localização, só se você tocar em *Mostrar o nome da rede*), IP do celular, roteador e se o PC está na mesma sub-rede.
-3. **Teste** – toca o alarme (ou a verificação em volume baixo) em 10 s.
-4. **Ajustes** – pendências de permissão com botão *Corrigir*, atraso e prazo da verificação, volume da verificação e número de contas do plano B.
+2. **Tarefas** – *Dia*: as tarefas do dia, com caixas para concluir (dá para desfazer) e setas para outros dias. *Semana*: tabela dos próximos dias. Tocar numa tarefa abre os detalhes: descrição, cronômetro, pular o dia e configurar.
+3. **Cronogramas** – cria e configura cronogramas, tarefas e feriados (veja abaixo).
+4. **Ajustes** – pendências de permissão com *Corrigir*; **Computador** (parear, desparear, verificar se o programa do PC responde sem disparar alarme, e a rede atual do celular; o nome do Wi-Fi pede permissão de localização só se você tocar no botão); **Testar o alarme** (toca o alarme, ou a verificação em volume baixo, em 10 s); atraso, prazo e volume da verificação; número de contas do plano B.
 
-Só existe um agendamento no Android por vez: o do alarme ativo mais próximo; depois de cada disparo o app agenda o seguinte. Se dois alarmes caírem no mesmo minuto, toca uma vez só. O alarme diário da versão anterior vira automaticamente um alarme semanal “Todos os dias”.
+Só existe um agendamento de alarme no Android por vez: o do alarme ativo mais próximo; depois de cada disparo o app agenda o seguinte. Se dois alarmes caírem no mesmo minuto, toca uma vez só. O alarme diário da versão anterior vira automaticamente um alarme semanal “Todos os dias”.
+
+### Cronogramas, tarefas e avisos
+
+Um cronograma reúne tarefas e define os **dias** e **avisos padrão** delas. Cada tarefa tem sua página de configuração, em que tudo é salvo na hora:
+
+- **Nome e descrição.**
+- **Horário:** com horário marcado ou sem horário (a qualquer momento do dia).
+- **Dias:** os do cronograma, próprios da tarefa (semanal, data ou período) ou só em datas específicas. Dá ainda para somar datas avulsas e pular datas. Um mesmo dia pode juntar tarefas semanais e de data específica.
+- **Avisos:** os do cronograma ou próprios.
+  - *Com horário:* na hora (liga/desliga) e avisos de atraso: quantos (0 a 10), quanto tempo depois e a cada quanto repetir. Padrão: 15 min depois, a cada 30 min, até 3.
+  - *Sem horário:* lembretes nos horários escolhidos. Padrão: 09:00, 14:00 e 20:00.
+
+**Feriados e folgas** (em Cronogramas): dias ou períodos em que as tarefas repetidas não aparecem nem avisam. Continuam valendo as marcadas para a data exata e as que têm *Fazer em feriados e folgas* ligado. Não afeta os alarmes do despertador.
+
+**Concluir:** pela caixa, pelos detalhes da tarefa ou pelo botão da notificação. **Cronometrar é opcional:** nos detalhes, *Iniciar cronômetro*, *Pausar* e *Concluir* guardam início, fim e tempo gasto.
+
+Só há aviso enquanto a tarefa não foi concluída, e os que vencem no mesmo horário chegam numa notificação só. São notificações comuns: não tocam o despertador nem exigem o QR. As notificações do app nas configurações do Android separam “Tarefas na hora”, “Tarefas atrasadas” e “Lembretes do dia”. Conclusões e tempos ficam guardados por 60 dias.
 
 ### Permissões (aba Ajustes mostra o que falta)
 
@@ -163,17 +180,18 @@ Obrigatório para o alarme não ser adiado/morto pelo fabricante. Em todos: Conf
 
 1. No PC: `python despertador_pc.py --debug`; libere a porta 8765 (acima) e anote o IP exibido.
 2. No celular: abra o app, conceda as permissões e resolva as pendências listadas.
-3. Na aba **Pareamento**, toque em **Parear com o computador** e escaneie o QR da janela do PC. A aba passa a mostrar “Pareado ✔” com o IP; toque em **Verificar conexão com o computador**.
-4. Na aba **Teste**, toque em **Testar alarme em 10 s** e **bloqueie a tela**. Em 10 s o celular deve tocar e acender a tela; o PC abre o QR em tela cheia.
+3. Em **Ajustes › Computador**, toque em **Parear com o computador** e escaneie o QR da janela do PC. A tela passa a mostrar “Pareado ✔” com o IP; toque em **Verificar conexão**.
+4. Em **Ajustes › Testar o alarme**, toque em **Testar alarme em 10 s** e **bloqueie a tela**. Em 10 s o celular deve tocar e acender a tela; o PC abre o QR em tela cheia.
 5. No celular: **Escanear QR no computador** (ele pede o desbloqueio, depois abre o leitor). Aproxime o celular do QR; aparece o código de 6 dígitos.
 6. Digite o código no PC e tecle Enter. O celular para.
 7. Espere 5 min: o celular toca baixo. Repita o ritual em até 2 min — o ciclo acaba. (Se deixar passar o prazo, o volume vai ao máximo e vem nova verificação.)
 8. Teste também o **plano B**: desligue o Wi-Fi do PC (ou feche o programa), faça o alarme tocar e aguarde ~60 s; aparece “Plano B: resolver contas” (8 contas seguidas; errar zera).
-9. Por fim, na aba **Alarmes**, crie seus alarmes (**+ Novo alarme**) e confira o ícone de alarme na barra de status.
+9. Por fim, na aba **Alarmes**, crie seus alarmes (**+ Novo**) e confira o ícone de alarme na barra de status.
 
 ## Limitações conhecidas
 
 - Se o PC estiver **suspenso, desligado ou bloqueado**, o QR não aparece: valem os 60 s e o plano B (contas).
 - O pedido é HTTP puro assinado: protege contra falsificação e replay fora da janela de 300 s, mas não é criptografado. Use só em Wi-Fi de confiança. O QR de pareamento contém a chave; não o mostre em chamadas/capturas de tela.
+- Ao viajar para um fuso adiantado, o aviso de uma tarefa cujo horário foi “pulado” na mudança pode não aparecer.
 - O app não restaura o volume do alarme anterior ao tocar.
 # despertadorantisoneca

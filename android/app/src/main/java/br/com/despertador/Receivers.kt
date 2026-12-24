@@ -43,6 +43,8 @@ class BootReceiver : BroadcastReceiver() {
             mode != null && restart -> Scheduler.schedule(context, soon, Kind.RESUME, mode)
             store.verifyAt > 0 -> Scheduler.schedule(context, maxOf(store.verifyAt, soon), Kind.VERIFY)
         }
+        // Por último e isolado: um erro nos cronogramas nunca pode impedir o despertador de voltar.
+        runCatching { TaskScheduler.refresh(context) }.onFailure { Log.e("BootReceiver", "Falha ao reagendar cronogramas", it) }
         Log.i("BootReceiver", "${intent.action}: ringMode=$mode verifyAt=${store.verifyAt}")
     }
 }
